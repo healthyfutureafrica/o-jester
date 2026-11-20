@@ -165,6 +165,20 @@ docker run -p 4000:4000 --env-file server/.env o-jester
 
 In production, the API also serves the built web app, so a single service on one domain is enough. Set `APP_URL` and `API_URL` to that domain. For production data, switch `provider` in `server/prisma/schema.prisma` to `postgresql`, set `DATABASE_URL`, and run `npm run db:push`.
 
+#### Production: www.o-jester.com (Hostinger VPS)
+
+The live site runs on a Hostinger VPS (Ubuntu) at `72.61.200.133`:
+
+| Piece | Where |
+|---|---|
+| App container | `o-jester`, built from this repo in `/opt/o-jester`, listening on `127.0.0.1:4000` |
+| Secrets / config | `/opt/o-jester/.env.production` on the VPS only (never committed) |
+| Database | SQLite at `/data/ojester.db` in the Docker volume `ojester-data` (survives redeploys) |
+| HTTPS | Caddy with Let's Encrypt, config in [`deploy/Caddyfile`](deploy/Caddyfile); `o-jester.com` redirects to `www` |
+| DNS | Hostinger DNS: `A @` and `A www` → `72.61.200.133` |
+
+To ship the committed `HEAD`, run `deploy/deploy.sh` from Git Bash. It uploads the code, rebuilds the image, restarts the container, updates Caddy if `deploy/Caddyfile` changed, and prints the health check. To change a setting, edit `.env.production` on the VPS and rerun the script or restart the container.
+
 ### Security notes
 
 - Sessions use an httpOnly, SameSite=Lax cookie holding a JWT.

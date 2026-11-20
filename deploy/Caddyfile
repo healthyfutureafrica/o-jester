@@ -1,0 +1,14 @@
+# HTTPS reverse proxy for the O-Jester container. Installed at /etc/caddy/Caddyfile.
+{
+	# Pin Let's Encrypt: Caddy's ZeroSSL fallback rejects anonymous accounts.
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+www.o-jester.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:4000
+}
+
+o-jester.com {
+	redir https://www.o-jester.com{uri} permanent
+}
