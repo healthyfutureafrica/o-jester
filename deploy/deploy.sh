@@ -10,7 +10,7 @@ APP_DIR=/opt/o-jester
 SSH=(ssh -i "$SSH_KEY" "$VPS_HOST")
 
 cd "$(git rev-parse --show-toplevel)"
-if [ -n "$(git status --porcelain)" ]; then
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "Working tree has uncommitted changes; commit them first (only HEAD is deployed)." >&2
   exit 1
 fi
