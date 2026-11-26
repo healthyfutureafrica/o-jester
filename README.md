@@ -137,7 +137,7 @@ League ids are listed in `server/src/config/leagues.ts`. Edit that file to add o
 
 ### 2. AI analysis
 
-Set `ANTHROPIC_API_KEY` (from platform.claude.com). The default model is `claude-opus-5-5`, with web search for team news.
+Set `ANTHROPIC_API_KEY` (from platform.claude.com). The default model is `claude-sonnet-5-5` (Claude Sonnet 5.5): half the price of Opus 5.5, with adaptive thinking at `medium` effort and web search for team news. Set `AI_MODEL=claude-opus-5-5` for the most capable analysis at higher cost.
 
 - **Cost control.** `AI_MAX_MATCH_ANALYSES_PER_RUN` (default 20) caps spend. Each fixture is analysed once and refreshed when it is within 8 hours of kick-off.
 - **Refusal fallback.** Requests opt into the server-side refusal fallback (`fallbacks: "default"`). If the primary model declines a request, an appropriate fallback model completes it in the same call.

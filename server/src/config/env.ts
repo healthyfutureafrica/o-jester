@@ -35,7 +35,7 @@ const schema = z
 
     // AI (Claude)
     ANTHROPIC_API_KEY: optionalString,
-    AI_MODEL: z.string().default("claude-opus-5-5"),
+    AI_MODEL: z.string().default("claude-sonnet-5-5"),
     AI_WEB_SEARCH: bool(true),
     AI_MAX_MATCH_ANALYSES_PER_RUN: z.coerce.number().int().min(0).default(20),
 
