@@ -149,10 +149,19 @@ Set `PAYMENTS_SANDBOX=false` when the ENKAP credentials and public callback URLs
 
 **e-nkap** is the sole live payment provider. Its hosted checkout offers Mobile Money, PayPal and credit/debit card payments, with subscription charges in XAF.
 
-1. Subscribe to the e-nkap Payment API in the Maviance API Manager and copy its sandbox or production API base/context URL (the prefix before `/api/order`).
-2. Set `ENKAP_API_BASE_URL` to that API base URL and `ENKAP_ACCESS_TOKEN` to a newly issued server-side access token (raw token, without a `Bearer ` prefix). Keep both out of source control; use the local ignored `server/.env` or your deployment's secret manager.
+1. Subscribe to the e-nkap Payment API in the Maviance API Manager (staging or production environment) and generate a Consumer Key and Consumer Secret.
+2. Set `ENKAP_API_BASE_URL` and `ENKAP_TOKEN_URL` for that environment, plus `ENKAP_CONSUMER_KEY` and `ENKAP_CONSUMER_SECRET`. The server fetches OAuth tokens itself. (A fixed `ENKAP_ACCESS_TOKEN` also works, as a raw token without `Bearer `.) Keep credentials out of source control: use the ignored `server/.env` locally and `.env.production` on the server.
+
+   | Environment | `ENKAP_API_BASE_URL` | `ENKAP_TOKEN_URL` |
+   |---|---|---|
+   | Staging (test money) | `https://api.enkap-staging.maviance.info/purchase/v1.2` | `https://api.enkap-staging.maviance.info/token` |
+   | Live (real money) | `https://api.enkap.cm/purchase/v1.2` | `https://api.enkap.cm/token` |
+
+   Staging and live keys are separate: staging keys are rejected by the live API (`invalid_client`). Staging only accepts Maviance's test mobile money numbers, not real ones.
 3. Set `APP_URL` to the public frontend URL and `API_URL` to the public API URL. e-nkap appends the merchant reference to the return and notification URLs sent with each order.
 4. Configure the merchant account for Mobile Money, PayPal and Credit Card, then test each method in the e-nkap sandbox before switching to production.
+
+www.o-jester.com has run on the **live** e-nkap API since 2026-12-07.
 
 **How payments are confirmed.** Redirects and e-nkap notifications only trigger a server-to-server transaction-details lookup. The server verifies the merchant reference, amount and XAF currency before activating a subscription. Activation is idempotent, so concurrent confirmations activate only once. `PAYMENTS_SANDBOX=true` keeps the in-app mock checkout available for local tests; set it to `false` to require ENKAP credentials and use the live gateway.
 
