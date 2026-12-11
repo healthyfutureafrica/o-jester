@@ -17,6 +17,10 @@ export const fr: Record<MessageKey, string> = {
   "nav.language": "Langue",
   "banner.sandbox": "Paiements en mode test — les paiements sont simulés et aucun montant n'est débité.",
   "slipFab.label": "Mon combiné",
+  "flash.title": "Pronostics gagnants — 30 derniers jours",
+  "flash.of": "sur {n} réglés",
+  "flash.cta": "Voir tout l'historique",
+  "flash.close": "Fermer",
 
   // Footer
   "footer.tagline": "Des pronostics football propulsés par l'IA sur les grands championnats du monde. O-Jester est un service d'information — pas un opérateur de paris.",

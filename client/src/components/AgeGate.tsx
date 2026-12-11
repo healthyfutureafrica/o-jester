@@ -5,7 +5,10 @@ import { Button, LanguageSwitch } from "./ui";
 
 const STORAGE_KEY = "oj-age-confirmed";
 
-function readConfirmed() {
+/** Fired on window when the visitor confirms they are 18+. */
+export const AGE_CONFIRMED_EVENT = "oj-age-confirmed";
+
+export function isAgeConfirmed() {
   try {
     return localStorage.getItem(STORAGE_KEY) === "yes";
   } catch {
@@ -20,7 +23,7 @@ function readConfirmed() {
 export function AgeGate() {
   const { t } = useI18n();
   const { pathname } = useLocation();
-  const [confirmed, setConfirmed] = useState(readConfirmed);
+  const [confirmed, setConfirmed] = useState(isAgeConfirmed);
   const [denied, setDenied] = useState(false);
 
   if (confirmed || pathname === "/legal") return null;
@@ -32,6 +35,7 @@ export function AgeGate() {
       // storage unavailable — the gate will show again next visit
     }
     setConfirmed(true);
+    window.dispatchEvent(new Event(AGE_CONFIRMED_EVENT));
   };
 
   return (

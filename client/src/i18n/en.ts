@@ -15,6 +15,10 @@ export const en = {
   "nav.language": "Language",
   "banner.sandbox": "Payment sandbox — checkouts are simulated and no money is charged.",
   "slipFab.label": "My combo",
+  "flash.title": "Winning predictions — last 30 days",
+  "flash.of": "of {n} settled",
+  "flash.cta": "See the full track record",
+  "flash.close": "Close",
 
   // Footer
   "footer.tagline": "AI-powered football prediction tips for the world's major leagues. O-Jester is an information service — not a betting operator.",

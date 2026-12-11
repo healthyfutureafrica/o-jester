@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import type { MessageKey } from "../i18n/en";
 import { AgeGate } from "./AgeGate";
 import { Logo } from "./Logo";
+import { WinsFlash } from "./WinsFlash";
 import { ButtonLink, LanguageSwitch, PlanBadge } from "./ui";
 
 const NAV: { to: string; label: MessageKey; end?: boolean }[] = [
@@ -183,6 +184,7 @@ export function Layout() {
       </main>
       <Footer />
       <SlipFab />
+      <WinsFlash />
       <AgeGate />
     </div>
   );
