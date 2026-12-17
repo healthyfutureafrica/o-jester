@@ -6,18 +6,25 @@ import { limitsFor } from "../config/plans.js";
 import { msg } from "../i18n/index.js";
 import { ageOn, MIN_AGE } from "../lib/age.js";
 import { HttpError, unauthorized, validate } from "../lib/http.js";
+import { createLogger } from "../lib/logger.js";
 import { prisma } from "../lib/prisma.js";
 import { endSession, requireAuth, startSession } from "../middleware/auth.js";
 import { subscriptionSummary } from "../services/subscriptions.js";
 
 export const authRouter = Router();
 
+const log = createLogger("auth");
+
+// Only failed attempts count: mobile carriers put many users behind one shared IP (CGNAT),
+// so counting successful sign-ups/logins locked out whole networks of legitimate users.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: 30,
+  skipSuccessfulRequests: true,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   handler: (req, res) => {
+    log.warn(`rate limited ${req.path}`);
     res.status(429).json({ error: { code: "RATE_LIMITED", message: msg(req.lang, "auth.tooMany") } });
   },
 });
@@ -25,7 +32,7 @@ const authLimiter = rateLimit({
 export const phoneSchema = z
   .string()
   .trim()
-  .transform((v) => v.replace(/[\s()-]/g, ""))
+  .transform((v) => v.replace(/[\s().-]/g, ""))
   .refine((v) => /^\+?\d{8,15}$/.test(v), "validation.phone");
 
 const registerSchema = z.object({

@@ -13,6 +13,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   const lang = req.lang ?? "en";
   if (err instanceof HttpError) {
     let details = err.details as { fields?: Record<string, string> } | undefined;
+    // Record rejected sign-ups (code and field names only, no personal data) so registration problems can be diagnosed.
+    if (req.originalUrl.split("?")[0] === "/api/auth/register") {
+      log.warn(`register rejected ${err.status} ${err.code}${details?.fields ? ` [${Object.keys(details.fields).join(",")}]` : ""}`);
+    }
     if (details?.fields) {
       details = { ...details, fields: Object.fromEntries(Object.entries(details.fields).map(([k, v]) => [k, msg(lang, v)])) };
     }
