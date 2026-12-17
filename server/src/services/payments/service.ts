@@ -109,6 +109,36 @@ export async function verifyPayment(reference: string, hint?: Record<string, str
   return (await prisma.payment.findUnique({ where: { id: payment.id } }))!;
 }
 
+/**
+ * Re-check every recent PENDING payment with its provider. Customers often confirm
+ * Mobile Money on their phone and never return to the site, and the provider's
+ * notification can be missed, so neither path alone is reliable.
+ */
+export async function reconcilePendingPayments(now = new Date()) {
+  const pending = await prisma.payment.findMany({
+    where: {
+      status: "PENDING",
+      provider: { not: "SANDBOX" },
+      // e-nkap orders expire after 7 days; skip checkouts that have only just started.
+      createdAt: { gte: new Date(now.getTime() - 8 * 24 * 3600_000), lte: new Date(now.getTime() - 60_000) },
+    },
+    select: { reference: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const { reference } of pending) {
+    try {
+      const status = (await verifyPayment(reference)).status;
+      counts[status] = (counts[status] ?? 0) + 1;
+    } catch (err) {
+      counts.ERROR = (counts.ERROR ?? 0) + 1;
+      log.error(`reconcile ${reference} failed`, err);
+    }
+  }
+  const settled = pending.length - (counts.PENDING ?? 0) - (counts.ERROR ?? 0);
+  if (settled || counts.ERROR) log.info(`reconciled ${pending.length} pending payments: ${JSON.stringify(counts)}`);
+  return counts;
+}
+
 async function fulfil(payment: Payment, providerRef?: string) {
   await prisma.$transaction(async (tx) => {
     // Claim the payment atomically so concurrent verifications activate only once.

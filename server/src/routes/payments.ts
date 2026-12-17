@@ -59,6 +59,7 @@ paymentsRouter.get("/payments/enkap/return/:reference", (req, res) => {
 
 function handleEnkapWebhook(req: Request, res: Response) {
   const reference = String(req.params.reference);
+  log.info(`ENKAP notification ${req.method} for ${reference}`);
   res.status(200).json({ received: true });
   void verifyPayment(reference).catch((err) => log.error(`ENKAP notification verification failed for ${reference}`, err));
 }
